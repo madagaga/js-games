@@ -103,14 +103,27 @@ try{done=new Set(JSON.parse(localStorage.getItem("mm-done")||"[]"));adj=+localSt
 let ac=null,muted=false;
 const SC=[261.63,293.66,329.63,349.23,392,440,493.88,523.25,587.33,659.25,698.46,783.99,880,987.77,1046.5];
 function tone(f,t0=0,dur=.2,type="sine",vol=.16){
-  if(muted||!ac)return;
+  if(muted||!ac)return;if(ac.state!=="running")ac.resume().catch(()=>{});
   const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;
   o.type=type;o.frequency.value=f;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);
   o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02);
 }
 const note=i=>tone(SC[Math.min(i,SC.length-1)]);
-function initAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+/* iPad/iPhone : le contexte audio peut passer en "suspended" ou "interrupted" (mise en veille, autre appli, appel…).
+   On le relance à chaque geste ; s'il refuse de repartir, on le recrée au geste suivant. */
+function initAudio(){
+  try{
+    if(ac&&ac.state==="closed")ac=null;
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    if(ac.state!=="running"){
+      const a=ac;a.resume().catch(()=>{});
+      setTimeout(()=>{if(ac===a&&a.state!=="running"){try{a.close()}catch(e){}ac=null}},500);
+    }
+  }catch(e){ac=null}
+}
+["touchend","click","keydown"].forEach(t=>addEventListener(t,initAudio,{capture:true,passive:true}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ac&&ac.state!=="running")ac.resume().catch(()=>{})});
 $("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔇":"🔊"};
 
 /* ---- génération selon la difficulté ---- */
@@ -156,6 +169,7 @@ function locate(w){
   }
 }
 function load(){
+  try{localStorage.setItem("mm-level",levelNo)}catch(e){}
   let L;
   if(levelNo===12){L=FIRST;R=8;C=7;grid=L.g.map(x=>x.split(""))}
   else{
@@ -268,6 +282,8 @@ function openPicker(){
     b.onclick=()=>{levelNo=i;$("picker").classList.remove("show");load()};g.appendChild(b)}
   $("picker").classList.add("show");
 }
+/* reprise au dernier niveau atteint */
+try{levelNo=Math.min(Math.max(+localStorage.getItem("mm-level")||1,1),MAXL)}catch(e){}
 load();
 </script>
 </body>
