@@ -153,7 +153,7 @@ function initAudio(){
     if(ac.state!=="running"){const a=ac;a.resume().catch(()=>{});setTimeout(()=>{if(ac===a&&a.state!=="running"){try{a.close()}catch(e){}ac=null}},500)}
   }catch(e){ac=null}
 }
-["touchend","click","keydown"].forEach(t=>addEventListener(t,initAudio,{capture:true,passive:true}));
+["pointerdown","touchend","click","keydown"].forEach(t=>addEventListener(t,initAudio,{capture:true,passive:true}));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ac&&ac.state!=="running")ac.resume().catch(()=>{})});
 $("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔇":"🔊"};
 
@@ -209,6 +209,7 @@ function tryWord(e){
 }
 let drag=null;
 $("cloud").addEventListener("pointerdown",e=>{
+  initAudio();
   const b=e.target.closest(".w");if(!b)return;
   try{b.setPointerCapture(e.pointerId)}catch(_){}
   drag={b,x:e.clientX,y:e.clientY,l:b.offsetLeft,t:b.offsetTop,moved:false};
