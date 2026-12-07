@@ -6,6 +6,7 @@ Petits jeux de lettres autonomes, en un seul fichier HTML chacun (aucune dépend
 |-----|---------|
 | Mots fléchés | [`mots_fleches.html`](mots_fleches.html) |
 | Mots mêlés | [`mots_meles.html`](mots_meles.html) |
+| Ordre alphabétique | [`ordre_alphabetique.html`](ordre_alphabetique.html) |
 | Calcul mental (prototype, CE1) | [`calcul_mental.html`](calcul_mental.html) |
 
 `index.html` est la page d'accueil qui liste les jeux.
