@@ -44,6 +44,10 @@ body{font-family:"Nunito",system-ui,sans-serif;color:var(--ink);overflow:hidden;
 .lab small{font-weight:800;font-size:.85em;opacity:.85}
 .lab.n{color:var(--num)}.lab.d{color:var(--den)}
 .lab:before{content:"◀";font-size:.8em;margin-bottom:1px}
+/* pastilles de légende : une part coloriée / une part vide */
+.sw{display:inline-block;width:.95em;height:.95em;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.lab.n .sw{background:var(--num);box-shadow:inset 0 0 0 2px #0003}
+.lab.d .sw{background:linear-gradient(90deg,var(--num) 50%,#f7f7f4 50%);box-shadow:inset 0 0 0 2px #b9b9b0}
 #count{min-height:24px;color:#fff;font-weight:900;font-size:17px;text-shadow:0 1px 3px #0007;text-align:center}
 #pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:min(94%,460px);background:var(--card);border-radius:12px;padding:8px;box-shadow:0 4px 10px #0003}
 #pad button{height:clamp(40px,10vw,52px);border:0;border-radius:10px;background:#ffd98a;color:#8a4b08;font:900 clamp(18px,5vw,24px) "Nunito",sans-serif;box-shadow:0 2px 0 #d9a33a;cursor:pointer}
@@ -83,9 +87,9 @@ body{font-family:"Nunito",system-ui,sans-serif;color:var(--ink);overflow:hidden;
   <div id="stage">
     <div id="pic"></div>
     <div id="frac">
-      <div class="row"><div class="slot" id="sn"></div><div class="lab n">numérateur<small>parts coloriées</small></div></div>
+      <div class="row"><div class="slot" id="sn"></div><div class="lab n">numérateur<small><span class="sw"></span>parts coloriées</small></div></div>
       <div class="bar"></div>
-      <div class="row"><div class="slot" id="sd"></div><div class="lab d">dénominateur<small>parts en tout</small></div></div>
+      <div class="row"><div class="slot" id="sd"></div><div class="lab d">dénominateur<small><span class="sw"></span>parts en tout</small></div></div>
     </div>
   </div>
   <div id="count"></div>
@@ -113,9 +117,10 @@ function profile(d){return{
 
 /* ---- dessins : camembert, pizza, tablette de chocolat ---- */
 const STYLE={
-  cheese:{off:"#fff6dc",on:"#ffc23d",stroke:"#d9a441",rim:"#f2deb0"},
-  pizza:{off:"#ffe2a8",on:"#e2483a",stroke:"#b8742a",rim:"#d79b4a"},
-  choco:{off:"#ead7c0",on:"#6b3f22",stroke:"#9c6b45",rim:"#9c6b45"}};
+  // parts non coloriées : blanc cassé, contour gris ; parts coloriées : couleur vive, contour foncé, légèrement sorties
+  cheese:{off:"#f7f7f4",on:"#ffae00",stroke:"#b9b9b0",onStroke:"#a86a00",rim:"#e4e4dc"},
+  pizza:{off:"#f7f7f4",on:"#e2483a",stroke:"#b9b9b0",onStroke:"#8f1f16",rim:"#e4e4dc"},
+  choco:{off:"#f7f7f4",on:"#6b3f22",stroke:"#b9b9b0",onStroke:"#3b1f0e",rim:"#e4e4dc"}};
 function draw(shape,dn,sel,tap){
   const s=STYLE[shape],svg=document.createElementNS(NS,"svg"),el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e};
   const parts=[];
@@ -133,10 +138,17 @@ function draw(shape,dn,sel,tap){
       const a0=-Math.PI/2+i*2*Math.PI/dn,a1=a0+2*Math.PI/dn,large=a1-a0>Math.PI?1:0;
       parts.push(el("path",{d:`M${C},${C} L${C+R*Math.cos(a0)},${C+R*Math.sin(a0)} A${R},${R} 0 ${large} 1 ${C+R*Math.cos(a1)},${C+R*Math.sin(a1)} Z`,stroke:s.stroke,"stroke-width":3,"stroke-linejoin":"round"}));
     }
-    if(shape==="cheese")[[.45,.3,9],[-.3,.5,7],[.1,-.45,8],[-.5,-.15,6]].forEach(([x,y,r])=>el("circle",{cx:C+x*R,cy:C+y*R,r,fill:"#0001","pointer-events":"none"}));
-    if(shape==="pizza")[[.4,.35],[-.35,.4],[.15,-.5],[-.5,-.2],[.55,-.1]].forEach(([x,y])=>el("circle",{cx:C+x*R,cy:C+y*R,r:7,fill:"#3a8f3a55","pointer-events":"none"}));
   }
-  parts.forEach((p,i)=>{p.dataset.i=i;p.setAttribute("fill",sel.has(i)?s.on:s.off)});
+  parts.forEach((p,i)=>{
+    const on=sel.has(i);p.dataset.i=i;
+    p.setAttribute("fill",on?s.on:s.off);p.setAttribute("stroke",on?s.onStroke:s.stroke);p.setAttribute("stroke-width",on?3:2);
+    if(on){
+      if(shape==="choco")p.setAttribute("transform","translate(0,-3)");
+      else if(dn>1){const a=-Math.PI/2+(i+.5)*2*Math.PI/dn;p.setAttribute("transform",`translate(${Math.cos(a)*6},${Math.sin(a)*6})`)}
+      p.parentNode.appendChild(p);          // dessinée au-dessus des parts voisines
+    }
+  });
+  $("frac").style.setProperty("--num",s.on);
   $("pic").innerHTML="";$("pic").appendChild(svg);$("pic").classList.toggle("tap",tap);
   $("pic").style.setProperty("--pw",shape==="choco"?"min(80vw,300px,34vh)":"min(62vw,260px,34vh)");
   return parts;
@@ -241,7 +253,8 @@ $("hint").onclick=()=>{
 };
 /* indice : on numérote les parts à compter (les parts coloriées pour le numérateur, toutes pour le dénominateur) */
 function numbers(){
-  const svg=$("pic").querySelector("svg"),parts=[...svg.querySelectorAll("[data-i]")],vb=svg.viewBox.baseVal;
+  const svg=$("pic").querySelector("svg"),parts=[],vb=svg.viewBox.baseVal;
+  svg.querySelectorAll("[data-i]").forEach(p=>parts[+p.dataset.i]=p);
   const which=ex.mode!=="color"&&ex.cur==="n"?[...ex.sel].sort((a,b)=>a-b):[...Array(ex.dn).keys()];
   which.forEach((i,k)=>{
     const b=parts[i].getBBox(),t=document.createElementNS(NS,"text");
