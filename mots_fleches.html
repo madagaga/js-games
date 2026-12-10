@@ -75,7 +75,7 @@ body{font-family:"Nunito",system-ui,sans-serif;color:var(--ink);user-select:none
 </head>
 <body>
 <div id="app">
-  <div id="top"><span><a id="home" href="index.html" aria-label="Accueil" title="Accueil">⌂</a><button id="lvl">NIVEAU 1</button></span><span id="stars">★ 0</span><span class="coins"><button id="mute" aria-label="Son">🔊</button><i></i><b id="coins">240</b></span></div>
+  <div id="top"><span><a id="home" href="index.html" aria-label="Accueil" title="Accueil">⌂</a><button id="lvl">NIVEAU 1</button></span><span id="stars">★ 0</span><span class="coins"><button id="mute" aria-label="Son">🔊</button><i></i><b id="coins">10</b></span></div>
   <div id="theme"></div>
   <div id="cwrap"><div id="cw"></div></div>
   <div id="kb"></div>
@@ -99,7 +99,7 @@ const COLORS=["#f08a24","#5b6fe0","#c9a815","#14a6c9","#e0527a","#3fae4a","#9b5b
 const PRAISE=["BRILLANT !","YEAH !","EXCEPTIONNEL !","INCROYABLE !","BIEN JOUÉ !"];
 const LABELS=["Très facile","Facile","Moyen","Difficile","Expert"];
 const MAXL=30;
-let cols=5,rows=5,words=[],cellMap={},selK=null,coins=240,doneCount=0,streak=0,adj=0,levelNo=1,st,done=new Set();
+let cols=5,rows=5,words=[],cellMap={},selK=null,coins=10,doneCount=0,streak=0,adj=0,levelNo=1,st,done=new Set();
 try{done=new Set(JSON.parse(localStorage.getItem("mf-done")||"[]"));adj=+localStorage.getItem("mf-adj")||0}catch(e){}
 
 /* ---- audio ---- */
@@ -330,6 +330,10 @@ function openPicker(){
   }
   $("picker").classList.add("show");
 }
+/* pièces : propres à chaque jeu, gardées sur l'appareil (sauvegardées à chaque changement du compteur) */
+try{const c=localStorage.getItem("mf-coins");if(c!==null&&!isNaN(+c))coins=+c}catch(e){}
+$("coins").textContent=coins;
+new MutationObserver(()=>{try{localStorage.setItem("mf-coins",coins)}catch(e){}}).observe($("coins"),{childList:true,characterData:true,subtree:true});
 /* reprise au dernier niveau atteint */
 try{levelNo=Math.min(Math.max(+localStorage.getItem("mf-level")||1,1),MAXL)}catch(e){}
 load();

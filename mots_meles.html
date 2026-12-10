@@ -73,7 +73,7 @@ body{font-family:"Nunito",system-ui,sans-serif;color:var(--ink);overflow:hidden;
 </head>
 <body>
 <div id="app">
-  <div id="top"><span><a id="home" href="index.html" aria-label="Accueil" title="Accueil">⌂</a><button id="lvl">NIVEAU 1</button></span><span id="stars">★ 0</span><span class="coins"><button id="mute" aria-label="Son">🔊</button><i></i><b id="coins">240</b></span></div>
+  <div id="top"><span><a id="home" href="index.html" aria-label="Accueil" title="Accueil">⌂</a><button id="lvl">NIVEAU 1</button></span><span id="stars">★ 0</span><span class="coins"><button id="mute" aria-label="Son">🔊</button><i></i><b id="coins">10</b></span></div>
   <div id="words"><h2 id="theme"></h2><div id="list"></div></div>
   <div id="board"><div id="sel"></div><div id="grid"><div id="caps"></div></div></div>
   <div id="bar">
@@ -135,7 +135,7 @@ const COLORS=["#f08a24","#5b6fe0","#c9a815","#14a6c9","#e0527a","#3fae4a","#9b5b
 const PRAISE=["BRILLANT !","YEAH !","EXCEPTIONNEL !","INCROYABLE !","BIEN JOUÉ !"];
 const ALL=[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
 const LABELS=["Très facile","Facile","Moyen","Difficile","Expert"];
-const MAXL=LISTS.length+THEMES.length;let disp={}, R=8,C=7,grid,words,found,coins=240,sel=null,curCap=null,adj=0,levelNo=1,st,done=new Set();
+const MAXL=LISTS.length+THEMES.length;let disp={}, R=8,C=7,grid,words,found,coins=10,sel=null,curCap=null,adj=0,levelNo=1,st,done=new Set();
 try{done=new Set(JSON.parse(localStorage.getItem("mm-done")||"[]"));adj=+localStorage.getItem("mm-adj")||0}catch(e){}
 
 /* ---- audio : une note de la gamme par lettre sélectionnée ---- */
@@ -325,6 +325,10 @@ function openPicker(){
     b.onclick=()=>{levelNo=i;$("picker").classList.remove("show");load()};g.appendChild(b)}
   $("picker").classList.add("show");
 }
+/* pièces : propres à chaque jeu, gardées sur l'appareil (sauvegardées à chaque changement du compteur) */
+try{const c=localStorage.getItem("mm-coins");if(c!==null&&!isNaN(+c))coins=+c}catch(e){}
+$("coins").textContent=coins;
+new MutationObserver(()=>{try{localStorage.setItem("mm-coins",coins)}catch(e){}}).observe($("coins"),{childList:true,characterData:true,subtree:true});
 /* reprise au dernier niveau atteint */
 try{levelNo=Math.min(Math.max(+localStorage.getItem("mm-level")||1,1),MAXL)}catch(e){}
 load();

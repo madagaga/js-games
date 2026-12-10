@@ -81,7 +81,7 @@ body{font-family:"Nunito",system-ui,sans-serif;color:var(--ink);overflow:hidden;
 </head>
 <body>
 <div id="app">
-  <div id="top"><span><a id="home" href="index.html" aria-label="Accueil" title="Accueil">⌂</a><button id="lvl">NIVEAU 1</button></span><span id="stars">★ 0/6</span><span class="coins"><button id="mute" aria-label="Son">🔊</button><i></i><b id="coins">240</b></span></div>
+  <div id="top"><span><a id="home" href="index.html" aria-label="Accueil" title="Accueil">⌂</a><button id="lvl">NIVEAU 1</button></span><span id="stars">★ 0/6</span><span class="coins"><button id="mute" aria-label="Son">🔊</button><i></i><b id="coins">10</b></span></div>
   <div id="target"><h2 id="opname">ADDITION</h2><div id="tq"></div></div>
   <div id="calc"></div>
   <div id="board"><div id="grid"></div></div>
@@ -197,7 +197,7 @@ function filler(op,P,ans){
 }
 
 /* ---- grille ---- */
-let G,fact,form,target,sol,levelNo=1,count,coins=240,st,P,cur;
+let G,fact,form,target,sol,levelNo=1,count,coins=10,st,P,cur;
 const adjc=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))===1;
 function findPath(cells,L){
   const out=[];
@@ -341,6 +341,10 @@ $("bstat").onclick=()=>{
 };
 $("sreset").onclick=()=>{if(confirm("Effacer tout le bilan ?")){facts={};save();$("bstat").onclick()}};
 
+/* pièces : propres à chaque jeu, gardées sur l'appareil (sauvegardées à chaque changement du compteur) */
+try{const c=localStorage.getItem("mc-coins");if(c!==null&&!isNaN(+c))coins=+c}catch(e){}
+$("coins").textContent=coins;
+new MutationObserver(()=>{try{localStorage.setItem("mc-coins",coins)}catch(e){}}).observe($("coins"),{childList:true,characterData:true,subtree:true});
 /* reprise au dernier niveau atteint */
 try{levelNo=Math.min(Math.max(+localStorage.getItem("mc-level")||1,1),MAXL)}catch(e){}
 load();

@@ -71,7 +71,7 @@ body{font-family:"Nunito",system-ui,sans-serif;color:var(--ink);overflow:hidden;
 </head>
 <body>
 <div id="app">
-  <div id="top"><span><a id="home" href="index.html" aria-label="Accueil" title="Accueil">⌂</a><button id="lvl">NIVEAU 1</button></span><span id="stars">★ 0</span><button class="btn" id="hint" aria-label="Indice (10 pièces)">Indice<small>10</small></button><span class="coins"><button id="mute" aria-label="Son">🔊</button><i></i><b id="coins">240</b></span></div>
+  <div id="top"><span><a id="home" href="index.html" aria-label="Accueil" title="Accueil">⌂</a><button id="lvl">NIVEAU 1</button></span><span id="stars">★ 0</span><button class="btn" id="hint" aria-label="Indice (10 pièces)">Indice<small>10</small></button><span class="coins"><button id="mute" aria-label="Son">🔊</button><i></i><b id="coins">10</b></span></div>
   <div id="head"><h2>RANGE CHAQUE MOT DANS LE BON PANIER</h2><div id="prog"></div></div>
   <div id="sky"><div id="fx"></div></div>
   <div id="baskets">
@@ -140,7 +140,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ac&&ac.st
 $("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔇":"🔊"};
 
 /* ---- état ---- */
-let coins=240,levelNo=1,adj=0,done=new Set(),P,queue=[],falling=[],results=[],streak=0,st,running=false,last=0,nextDrop=0,sel=null;
+let coins=10,levelNo=1,adj=0,done=new Set(),P,queue=[],falling=[],results=[],streak=0,st,running=false,last=0,nextDrop=0,sel=null;
 try{done=new Set(JSON.parse(localStorage.getItem("nd-done")||"[]"));adj=+localStorage.getItem("nd-adj")||0}catch(e){}
 
 function load(){
@@ -268,6 +268,10 @@ function openPicker(){
   document.querySelectorAll(".ov").forEach(o=>o.classList.remove("show"));
   $("picker").classList.add("show");
 }
+/* pièces : propres à chaque jeu, gardées sur l'appareil (sauvegardées à chaque changement du compteur) */
+try{const c=localStorage.getItem("nd-coins");if(c!==null&&!isNaN(+c))coins=+c}catch(e){}
+$("coins").textContent=coins;
+new MutationObserver(()=>{try{localStorage.setItem("nd-coins",coins)}catch(e){}}).observe($("coins"),{childList:true,characterData:true,subtree:true});
 /* reprise au dernier niveau atteint */
 try{levelNo=Math.min(Math.max(+localStorage.getItem("nd-level")||1,1),MAXL)}catch(e){}
 load();

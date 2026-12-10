@@ -78,7 +78,7 @@ body{font-family:"Nunito",system-ui,sans-serif;color:var(--ink);overflow:hidden;
 </head>
 <body>
 <div id="app">
-  <div id="top"><span><a id="home" href="index.html" aria-label="Accueil" title="Accueil">⌂</a><button id="lvl">NIVEAU 1</button></span><span id="stars">★ 0/6</span><span class="coins"><button id="mute" aria-label="Son">🔊</button><i></i><b id="coins">240</b></span></div>
+  <div id="top"><span><a id="home" href="index.html" aria-label="Accueil" title="Accueil">⌂</a><button id="lvl">NIVEAU 1</button></span><span id="stars">★ 0/6</span><span class="coins"><button id="mute" aria-label="Son">🔊</button><i></i><b id="coins">10</b></span></div>
   <div id="ask"></div>
   <div id="stage">
     <div id="pic"></div>
@@ -164,7 +164,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ac&&ac.st
 $("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔇":"🔊"};
 
 /* ---- état ---- */
-let coins=240,levelNo=1,adj=0,done=new Set(),P,count,st,ex,busy=false;
+let coins=10,levelNo=1,adj=0,done=new Set(),P,count,st,ex,busy=false;
 try{done=new Set(JSON.parse(localStorage.getItem("fr-done")||"[]"));adj=+localStorage.getItem("fr-adj")||0}catch(e){}
 for(let i=1;i<=12;i++){const b=document.createElement("button");b.textContent=i;b.onclick=()=>typeNum(i);$("pad").appendChild(b)}
 
@@ -274,6 +274,10 @@ function openPicker(){
     b.onclick=()=>{levelNo=i;load()};g.appendChild(b)}
   $("picker").classList.add("show");
 }
+/* pièces : propres à chaque jeu, gardées sur l'appareil (sauvegardées à chaque changement du compteur) */
+try{const c=localStorage.getItem("fr-coins");if(c!==null&&!isNaN(+c))coins=+c}catch(e){}
+$("coins").textContent=coins;
+new MutationObserver(()=>{try{localStorage.setItem("fr-coins",coins)}catch(e){}}).observe($("coins"),{childList:true,characterData:true,subtree:true});
 /* reprise au dernier niveau atteint */
 try{levelNo=Math.min(Math.max(+localStorage.getItem("fr-level")||1,1),MAXL)}catch(e){}
 load();
