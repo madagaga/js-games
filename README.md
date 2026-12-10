@@ -8,6 +8,7 @@ Petits jeux éducatifs (lettres et calcul) autonomes, en un seul fichier HTML ch
 | Mots mêlés | [`mots_meles.html`](mots_meles.html) |
 | Ordre alphabétique | [`ordre_alphabetique.html`](ordre_alphabetique.html) |
 | Nature des mots | [`nature_des_mots.html`](nature_des_mots.html) |
+| Fractions | [`fractions.html`](fractions.html) |
 | Calcul mental (prototype, CE1) | [`calcul_mental.html`](calcul_mental.html) |
 
 `index.html` est la page d'accueil qui liste les jeux.
